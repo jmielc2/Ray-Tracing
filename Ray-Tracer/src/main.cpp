@@ -334,9 +334,9 @@ static std::tuple<HittableList, Camera> final_scene() {
     constexpr CameraConfig config {
 		.aspect_ratio = 1.0,
 		.fov = 40,
-		.width = 800,
+		.width = 400,
 		.max_depth = 40,
-		.samples_per_pixel = 10000,
+		.samples_per_pixel = 200,
 	};
 
 	Camera camera(config);

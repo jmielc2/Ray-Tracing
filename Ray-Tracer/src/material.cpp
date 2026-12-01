@@ -27,9 +27,9 @@ namespace rt {
 	* Metal
 	*/
 
-	Metal::Metal(const Color& albedo, double fuzz) :
-		albedo(albedo),
-		fuzz(fuzz < 1 ? std::fabs(fuzz) : 1)
+	Metal::Metal(const Color& color, double fuzziness) :
+		albedo(color),
+		fuzz(fuzziness < 1 ? std::fabs(fuzziness) : 1)
 	{
 	}
 

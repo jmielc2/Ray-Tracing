@@ -1,22 +1,22 @@
 #include "sphere.hpp"
 
 namespace rt {
-	Sphere::Sphere(const Point3& center, double radius, const std::shared_ptr<Material>& material) :
-		center(center, Vec3(0, 0, 0)),
-		radius(std::fmax(0, radius)),
-		material(material)
+	Sphere::Sphere(const Point3& static_center, double r, const std::shared_ptr<Material>& mat) :
+		center(static_center, Vec3(0, 0, 0)),
+		radius(std::fmax(0, r)),
+		material(mat)
 	{
 		const auto r_vec = Vec3(radius, radius, radius);
 		bbox = AABB{
-			center - r_vec,
-			center + r_vec
+			static_center - r_vec,
+			static_center + r_vec
 		};
 	}
 
-	Sphere::Sphere(const Point3& start, const Point3& end, double radius, const std::shared_ptr<Material>& material) :
+	Sphere::Sphere(const Point3& start, const Point3& end, double r, const std::shared_ptr<Material>& mat) :
 		center(start, end - start),
-		radius(std::fmax(0, radius)),
-		material(material)
+		radius(std::fmax(0, r)),
+		material(mat)
 	{
 		const auto r_vec = Vec3(radius, radius, radius);
 		const AABB start_bounding_box{

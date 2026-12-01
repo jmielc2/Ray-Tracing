@@ -81,19 +81,19 @@ namespace rt {
 
 	void Camera::render_helper(const RenderBatchInfo info) {
 		auto curScanline = progress_counter->fetch_add(1);
-		while (curScanline < height) [[likely]] {
+		while (curScanline < static_cast<size_t>(height)) [[likely]] {
 			{
 				const auto lock = lockIO();
 				std::print("Progress: {:.2f}%\n", static_cast<double>(curScanline + 1) * 100.0 / static_cast<double>(height));
 				std::cout.flush();
 			}
-			for (size_t x = 0; x < width; x++) {
+			for (int x = 0; x < width; x++) {
 				Color color(0, 0, 0);
-				for (size_t i = 0; i < samples_per_pixel; i++) {
-					Ray ray = get_ray(x, curScanline);
+				for (int i = 0; i < samples_per_pixel; i++) {
+					Ray ray = get_ray(x, static_cast<int>(curScanline));
 					color += ray_color(ray, max_depth, info.world);
 				}
-				pixel_buffer[curScanline * width + x] = color / samples_per_pixel;
+				pixel_buffer[curScanline * static_cast<size_t>(width) + static_cast<size_t>(x)] = color / samples_per_pixel;
 			}
 			curScanline = progress_counter->fetch_add(1);
 		}
@@ -121,12 +121,13 @@ namespace rt {
 
 	Camera::Camera(const CameraConfig& config) :
 		vup(config.vup),
-		width(config.width),
-		defocus_angle(config.defocus_angle),
 		aspect(config.aspect_ratio),
 		fov(degrees_to_radians(config.fov)),
-		progress_counter(std::make_unique<std::atomic<size_t>>()),
+		defocus_angle(config.defocus_angle),
+		width(config.width),
+		max_depth(config.max_depth),
 		samples_per_pixel(config.samples_per_pixel),
+		progress_counter(std::make_unique<std::atomic<size_t>>()),
 		background(config.background)
 	{
 		initialize();

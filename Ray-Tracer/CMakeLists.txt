@@ -23,23 +23,57 @@ CPMAddPackage(
 # Add source to this project's executable.
 add_executable (Ray-Tracer ${SOURCE_FILES})
 
-if (CMAKE_VERSION VERSION_GREATER 3.12)
-  set_property(TARGET Ray-Tracer PROPERTY CXX_STANDARD 23)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-  set(CMAKE_CXX_EXTENSIONS OFF)
-  if (CMAKE_CXX_COMPILER STREQUAL "c++")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++ -Weverything -Wextra -Wshadow -Wnon-virtual-dtor -pedantic -Wunused -Wdouble-promotion -Weffc++")
-    if (CMAKE_BUILD_TYPE STREQUAL "Release")
-      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -DDNDEBUG")
-    else()
-      set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
-    endif()
-  endif()
-  if(stb_ADDED)
-    add_library(stb INTERFACE)
-    target_include_directories(stb INTERFACE ${stb_SOURCE_DIR})
-  endif()
-  target_link_libraries(Ray-Tracer PRIVATE stb)
+set_target_properties(Ray-Tracer PROPERTIES
+  CXX_STANDARD 23
+  CXX_STANDARD_REQUIRED ON
+  CXX_EXTENSIONS OFF
+)
+
+# Optimization and NDEBUG come from CMake's per-build-type defaults
+# (CMAKE_CXX_FLAGS_RELEASE is "-O3 -DNDEBUG" for GCC/Clang, "/O2 /Ob2 /DNDEBUG" for MSVC),
+# so only warnings are configured here. Checking the compiler ID instead of the compiler
+# path makes this work for /usr/bin/c++, g++, clang++, and cl.exe alike.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  target_compile_options(Ray-Tracer PRIVATE /W4)
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  target_compile_options(Ray-Tracer PRIVATE
+    -Wall -Wextra -Wshadow -Wnon-virtual-dtor -pedantic -Wunused -Wdouble-promotion
+    $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Weverything>
+  )
 endif()
+
+# Link-time optimization: lets the compiler inline and optimize across .cpp files
+# (e.g. Interval/Ray/AABB calls in the hit-testing loop). Applied to optimized builds only.
+option(RT_ENABLE_LTO "Enable link-time optimization for optimized builds" ON)
+if (RT_ENABLE_LTO)
+  include(CheckIPOSupported)
+  check_ipo_supported(RESULT rt_ipo_supported OUTPUT rt_ipo_error LANGUAGES CXX)
+  if (rt_ipo_supported)
+    set_target_properties(Ray-Tracer PROPERTIES
+      INTERPROCEDURAL_OPTIMIZATION_RELEASE ON
+      INTERPROCEDURAL_OPTIMIZATION_RELWITHDEBINFO ON
+      INTERPROCEDURAL_OPTIMIZATION_MINSIZEREL ON
+    )
+  else()
+    message(WARNING "LTO requested but not supported: ${rt_ipo_error}")
+  endif()
+endif()
+
+# Target the build machine's CPU (FMA, AVX2, ...). The binary may not run on older CPUs,
+# and FMA can change results in the last few bits. Turn off for portable builds.
+option(RT_NATIVE_ARCH "Optimize for the CPU of the build machine" ON)
+if (RT_NATIVE_ARCH)
+  if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    target_compile_options(Ray-Tracer PRIVATE /arch:AVX2)
+  elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(Ray-Tracer PRIVATE -march=native)
+  endif()
+endif()
+
+if(stb_ADDED)
+  add_library(stb INTERFACE)
+  target_include_directories(stb INTERFACE ${stb_SOURCE_DIR})
+endif()
+target_link_libraries(Ray-Tracer PRIVATE stb)
 
 # TODO: Add tests and install targets if needed.
