@@ -20,10 +20,10 @@ namespace rt {
 		}
 	}
 
-	AABB::AABB(const Interval& x, const Interval& y, const Interval& z) :
-		x(x),
-		y(y),
-		z(z)
+	AABB::AABB(const Interval& x_interval, const Interval& y_interval, const Interval& z_interval) :
+		x(x_interval),
+		y(y_interval),
+		z(z_interval)
 	{
 		pad_to_minimums();
 	}

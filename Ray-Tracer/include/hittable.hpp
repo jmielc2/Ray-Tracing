@@ -11,8 +11,8 @@ namespace rt {
 	class Material;
 
 	struct HitRecord {
-		Point3 point;
-		Vec3 normal;
+		Point3 point{};
+		Vec3 normal{};
 		std::shared_ptr<Material> material;
 		double t = 0.0;
 		double u = 0.0;
@@ -39,7 +39,7 @@ namespace rt {
 
 	class Translate : public Hittable {
 	public:
-		Translate(std::shared_ptr<Hittable> object, const Vec3& offset) : object(std::move(object)), offset(offset) {
+		Translate(std::shared_ptr<Hittable> target, const Vec3& displacement) : object(std::move(target)), offset(displacement) {
 			bbox = (object == nullptr) ? AABB::empty : object->bounding_box() + offset;
 		}
 
@@ -53,7 +53,7 @@ namespace rt {
 
 	class RotateY : public Hittable {
 	public:
-		RotateY(std::shared_ptr<Hittable> object, double angle);
+		RotateY(std::shared_ptr<Hittable> target, double angle);
 
 		[[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, const Interval& ray_t) const override;
 		[[nodiscard]] const AABB& bounding_box() const override { return bbox; }
@@ -66,7 +66,7 @@ namespace rt {
 
 	class RotateX : public Hittable {
 	public:
-		RotateX(std::shared_ptr<Hittable> object, double angle);
+		RotateX(std::shared_ptr<Hittable> target, double angle);
 
 		[[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, const Interval& ray_t) const override;
 		[[nodiscard]] const AABB& bounding_box() const override { return bbox; }
@@ -79,7 +79,7 @@ namespace rt {
 
 	class RotateZ : public Hittable {
 	public:
-		RotateZ(std::shared_ptr<Hittable> object, double angle);
+		RotateZ(std::shared_ptr<Hittable> target, double angle);
 
 		[[nodiscard]] std::optional<HitRecord> hit(const Ray& ray, const Interval& ray_t) const override;
 		[[nodiscard]] const AABB& bounding_box() const override { return bbox; }

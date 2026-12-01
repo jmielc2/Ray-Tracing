@@ -6,11 +6,11 @@
 #include "vec3.hpp"
 
 namespace rt {
-    Quad::Quad(const Point3& corner, const Vec3& u, const Vec3& v, const std::shared_ptr<Material>& material) :
-        corner(corner),
-        u(u),
-        v(v),
-        material(material)
+    Quad::Quad(const Point3& origin, const Vec3& u_edge, const Vec3& v_edge, const std::shared_ptr<Material>& mat) :
+        corner(origin),
+        u(u_edge),
+        v(v_edge),
+        material(mat)
     {
         const auto n = cross(u, v);
         normal = normalize(n);
@@ -32,9 +32,9 @@ namespace rt {
         return { a, b };
     }
 
-    bool Quad::is_interior(const double u, const double v) const {
+    bool Quad::is_interior(const double alpha, const double beta) const {
         constexpr Interval zero_to_one(0, 1);
-        if (!zero_to_one.contains(u) || !zero_to_one.contains(v)) {
+        if (!zero_to_one.contains(alpha) || !zero_to_one.contains(beta)) {
             return false;
         }
         return true;
@@ -51,8 +51,8 @@ namespace rt {
             return {};
         }
         const auto point = ray.at(t);
-        const auto [u, v] = getQuadUV(point);
-        if (!is_interior(u, v)) {
+        const auto [alpha, beta] = getQuadUV(point);
+        if (!is_interior(alpha, beta)) {
             return {};
         }
 
@@ -60,8 +60,8 @@ namespace rt {
             .point = point,
             .material = material,
             .t = t,
-            .u = u,
-            .v = v,
+            .u = alpha,
+            .v = beta,
         };
         record.set_face_normal(ray, normal);
         return { record };

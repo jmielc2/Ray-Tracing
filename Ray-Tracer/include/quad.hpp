@@ -20,7 +20,7 @@ namespace rt {
         std::shared_ptr<Material> material;
         AABB bbox;
 
-        [[nodiscard]] virtual bool is_interior(double u, double v) const;
+        [[nodiscard]] virtual bool is_interior(double alpha, double beta) const;
         [[nodiscard]] std::pair<double, double> getQuadUV(const Point3& point) const;
     public:
         Quad(const Point3& corner, const Vec3& u, const Vec3& v, const std::shared_ptr<Material>& material);

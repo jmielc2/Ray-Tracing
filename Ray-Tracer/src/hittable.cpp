@@ -15,7 +15,7 @@ namespace rt {
 		return hit_result;
 	}
 
-	RotateY::RotateY(std::shared_ptr<Hittable> object, double angle) : object(std::move(object)) {
+	RotateY::RotateY(std::shared_ptr<Hittable> target, double angle) : object(std::move(target)) {
 		const auto radian = degrees_to_radians(angle);
 		sin_theta = std::sin(radian);
 		cos_theta = std::cos(radian);
@@ -68,7 +68,7 @@ namespace rt {
 		return hit_record;
 	}
 
-	RotateZ::RotateZ(std::shared_ptr<Hittable> object, double angle) : object(std::move(object)) {
+	RotateZ::RotateZ(std::shared_ptr<Hittable> target, double angle) : object(std::move(target)) {
 		const auto radian = degrees_to_radians(angle);
 		sin_theta = std::sin(radian);
 		cos_theta = std::cos(radian);
@@ -122,7 +122,7 @@ namespace rt {
 		return hit_record;
 	}
 
-	RotateX::RotateX(std::shared_ptr<Hittable> object, double angle) : object(std::move(object)) {
+	RotateX::RotateX(std::shared_ptr<Hittable> target, double angle) : object(std::move(target)) {
 		const auto radian = degrees_to_radians(angle);
 		sin_theta = std::sin(radian);
 		cos_theta = std::cos(radian);

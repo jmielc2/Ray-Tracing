@@ -6,7 +6,7 @@ namespace rt {
 	 * Solid Color Texture
 	 */
 
-	SolidColor::SolidColor(const Color& albedo) : albedo(albedo) {}
+	SolidColor::SolidColor(const Color& color) : albedo(color) {}
 
 	SolidColor::SolidColor(const double r, const double g, const double b) : albedo(Color(r, g, b)) {}
 
@@ -14,10 +14,10 @@ namespace rt {
 	 * Checker Texture
 	 */
 
-	CheckerTexture::CheckerTexture(const double scale, const std::shared_ptr<Texture>& even_texture, const std::shared_ptr<Texture>& odd_texture) :
+	CheckerTexture::CheckerTexture(const double scale, const std::shared_ptr<Texture>& even, const std::shared_ptr<Texture>& odd) :
 		inv_scale(1.0 / scale),
-		even_texture(even_texture),
-		odd_texture(odd_texture)
+		even_texture(even),
+		odd_texture(odd)
 	{
 	}
 
@@ -43,12 +43,12 @@ namespace rt {
 
 	ImageTexture::ImageTexture(const std::string& filename) : image(filename) {}
 
-	Color ImageTexture::value(double u, double v, const Point3& p) const {
+	Color ImageTexture::value(double u, double v, [[maybe_unused]] const Point3& p) const {
 		if (image.height() <= 0) return cyan; // No image data, return cyan for debugging purposes.
 
 		constexpr Interval value_range(0, 1);
 		u = value_range.clamp(u);
-		v = 1.0f - value_range.clamp(v);
+		v = 1.0 - value_range.clamp(v);
 		
 		return image.pixel_data(
 			map<int, double>(u, 0, 1, 0, image.width()),
@@ -60,13 +60,13 @@ namespace rt {
 	 * Noise Texture
 	 */
 
-	NoiseTexture::NoiseTexture(const double scale) :
-		scale(scale)
+	NoiseTexture::NoiseTexture(const double noise_scale) :
+		scale(noise_scale)
 	{
 	}
 
 
-	Color NoiseTexture::value(double u, double v, const Point3& p) const {
+	Color NoiseTexture::value([[maybe_unused]] double u, [[maybe_unused]] double v, const Point3& p) const {
 		// Gives a marble like appearance
 		return (std::sin(noise.turbulence(p, 7) * 10 + p.z() * scale) + 1) * Color(0.5, 0.5, 0.5);
 	}
